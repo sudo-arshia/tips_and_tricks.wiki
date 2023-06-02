@@ -1,17 +1,17 @@
-| Feature                     | HTTP 1.0                        | HTTP 1.1                        | HTTP 2.0                        |
-|-----------------------------|---------------------------------|---------------------------------|---------------------------------|
-| Persistent Connections      | No                              | Yes                             | Yes                             |
-| Pipelining                  | No                              | Yes                             | Yes                             |
-| Header Compression          | No                              | No                              | Yes                             |
-| Multiplexing                | No                              | No                              | Yes                             |
-| Server Push                 | No                              | No                              | Yes                             |
-| Binary Protocol             | No                              | No                              | Yes                             |
-| Prioritization              | No                              | No                              | Yes                             |
-| Request/Response Chunking   | No                              | No                              | Yes                             |
-| Connection Multiplexing     | No                              | No                              | Yes                             |
-| TLS Required                | No                              | No                              | No (Optional)                   |
-| Resource Optimization       | No                              | No                              | Yes                             |
-| Header Fields Restructuring | No                              | No                              | Yes                             |
-| Latency Reduction           | No                              | No                              | Yes                             |
-| Stream Dependencies         | No                              | No                              | Yes                             |
-| Stream Prioritization       | No                              | No                              | Yes                             |
+| Feature                     | Description                                                                          | HTTP 1.0                        | HTTP 1.1                        | HTTP 2.0                        |
+|-----------------------------|--------------------------------------------------------------------------------------|---------------------------------|---------------------------------|---------------------------------|
+| Persistent Connections      | Allows multiple requests and responses to be sent over a single TCP connection.      | No                              | Yes                             | Yes                             |
+| Pipelining                  | Enables sending multiple requests without waiting for previous responses.           | No                              | Yes                             | Yes                             |
+| Header Compression          | Reduces the size of HTTP headers for improved efficiency.                           | No                              | No                              | Yes                             |
+| Multiplexing                | Enables multiple concurrent requests and responses over a single TCP connection.     | No                              | No                              | Yes                             |
+| Server Push                 | Allows the server to proactively send resources to the client without a request.     | No                              | No                              | Yes                             |
+| Binary Protocol             | Uses binary encoding for improved efficiency in data transfer.                       | No                              | No                              | Yes                             |
+| Prioritization              | Enables assigning priorities to requests for optimized handling.                     | No                              | No                              | Yes                             |
+| Request/Response Chunking   | Divides data into smaller chunks for progressive delivery and processing.            | No                              | No                              | Yes                             |
+| Connection Multiplexing     | Supports concurrent requests and responses over a single TCP connection.             | No                              | No                              | Yes                             |
+| TLS Required                | Indicates whether TLS (Transport Layer Security) is required for secure connections. | No                              | No                              | No (Optional)                   |
+| Resource Optimization       | Optimizes the use of network resources for improved performance.                     | No                              | No                              | Yes                             |
+| Header Fields Restructuring | Restructures header fields for more efficient transmission and parsing.               | No                              | No                              | Yes                             |
+| Latency Reduction           | Reduces latency for faster response times.                                           | No                              | No                              | Yes                             |
+| Stream Dependencies         | Allows defining dependencies between streams for improved handling.                   | No                              | No                              | Yes                             |
+| Stream Prioritization       | Enables assigning priorities to individual streams for optimized handling.           | No                              | No                              | Yes                             |
