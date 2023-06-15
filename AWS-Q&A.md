@@ -156,9 +156,7 @@ To specify a CPU utilization target of 70 percent, you can configure it within a
 
 To create a CloudWatch metric for CPU utilization, you should select the "EC2" metric. The EC2 metric category contains various metrics related to EC2 instances, including CPU utilization. By selecting the CPU utilization metric under the EC2 category, you can set up monitoring and alarms based on CPU utilization to track the performance and health of your instances.
 
-### Question 14 of 
-
-19
+### Question 14 of 19
 **Once you get the instance ID of the instance you just created, what should be the next step to keep track of it for cost allocation and identification purposes?**
 
 After obtaining the instance ID of the newly created instance, the next step to keep track of it for cost allocation and identification purposes is to create a name using the "create-tags" command. By assigning a human-readable tag to the instance, you can provide meaningful metadata that helps identify and categorize the instance for organizational and cost allocation purposes. Tags can be used to group resources, apply access control policies, and generate billing reports, making them valuable for managing and organizing instances within an AWS environment.
