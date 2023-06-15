@@ -1,7 +1,7 @@
 ## 1. Foundations of High Availability
 
 ### Question 1 of 7
-Most of your data is in a VPC in one of the western regions, and you want to route most of your traffic there as well. What is the best routing option for this scenario?
+**Most of your data is in a VPC in one of the western regions, and you want to route most of your traffic there as well. What is the best routing option for this scenario?**
 
 Weighted round robin routing
 Latency-based routing
@@ -12,7 +12,7 @@ Correct answer: Weighted round robin routing
 This option allows administrators to specify where the majority of traffic goes, so they can have more or less weight for each system.
 
 ### Question 2 of 7
-There are some new people in your organization who are unfamiliar with Elastic IP addresses. You would like to explain a few points on it. What are some valid points on Elastic IP addresses in AWS?
+**There are some new people in your organization who are unfamiliar with Elastic IP addresses. You would like to explain a few points on it. What are some valid points on Elastic IP addresses in AWS?**
 
 They have static public IP, can be moved from one EC2 to another, and the scope is available to all AWS regions.
 They have dynamic public IP, unlimited use when associated with a running EC2 instance, and the scope is available to all AWS regions.
@@ -23,7 +23,7 @@ Correct answer: They have static public IP, can be moved from one EC2 to another
 These are valid points concerning Elastic IP addresses. Also, if not associated with the running EC2 instance, there is an hourly fee.
 
 ### Question 3 of 7
-You create a health check and move to the advanced configuration section to specify the request interval. Which request interval setting should you use so the end interval is hit once per second?
+**You create a health check and move to the advanced configuration section to specify the request interval. Which request interval setting should you use so the end interval is hit once per second?**
 
 Standard
 Second
@@ -34,7 +34,7 @@ Correct answer: Second
 When you choose an interval of 10 seconds, the endpoint will receive a request more than once per second.
 
 ### Question 4 of 7
-Your system owner wants high availability and understands there are costs associated with it. Which term is used to discuss the costs associated with systems as the availability increases?
+**Your system owner wants high availability and understands there are costs associated with it. Which term is used to discuss the costs associated with systems as the availability increases?**
 
 Number of nines
 Net profits
@@ -45,7 +45,7 @@ Correct answer: Number of nines
 The term "number of nines" stems from the decrease of downtime per year as the number and costs increase.
 
 ### Question 5 of 7
-Your system spans multiple regions, and now you need to incorporate high availability into the design. What component is instrumental to your endeavor?
+**Your system spans multiple regions, and now you need to incorporate high availability into the design. What component is instrumental to your endeavor?**
 
 You should configure the CLI using the AWS load tool to redirect traffic when needed.
 You should use Route 53.
@@ -56,7 +56,7 @@ Correct answer: You should use Route 53.
 Route53 can be configured to dynamically reroute traffic to overcome component failure.
 
 ### Question 6 of 7
-There are some great availability components you want to implement, including auto scaling. Why should you implement auto scaling?
+**There are some great availability components you want to implement, including auto scaling. Why should you implement auto scaling?**
 
 To easily scale or maintain a given number of instances
 It allows automatic fault tolerance reports to be sent to administrators for further examination.
@@ -67,7 +67,7 @@ Correct answer: To easily scale or maintain a given number of instances
 Auto scaling is a great way to have the EC2 services change when needed.
 
 ### Question 7 of 7
-You want to ensure the Route 53 Health Checks are what you need. What are the three components that can be monitored using health checks?
+**You want to ensure the Route 53 Health Checks are what you need. What are the three components that can be monitored using health checks?**
 
 Health alarms, calculated alarms, and CloudWatch alarms
 Breakpoints, calculated health checks, and CloudWatch services
@@ -177,6 +177,17 @@ To take advantage of snapshots and capture all the data on a hard disk, you shou
 **As you create an AWS instance, you need the --count parameter specified. What does this specify?**
 
 When creating an AWS instance, the `--count` parameter specifies the number of instances to start. By setting the `--count` value to a specific number, you can define how many instances should be launched simultaneously. This parameter is useful when you need to start multiple instances as part of your deployment or scaling requirements.
+
+### Question 18 of 19
+**Your application should have a single point of access to services. How should you implement this?**
+
+The recommended way to implement a single point of access to services for your application is by using AWS API Gateway. The AWS API Gateway acts as a front door to your application, allowing you to define and manage APIs that provide access to your backend services. It serves as a central entry point for all client requests, allowing you to control and manage the traffic to your services effectively.
+
+### Question 19 of 19
+**Auto scaling is set up, and you now want to verify it. What is a best practice to verify that the instance failovers are working correctly?**
+
+A best practice to verify that instance failovers are working correctly in an auto scaling setup is to simulate a failover by terminating an instance and verifying the other instances have handled the additional processes. By intentionally terminating an instance, you can observe if the remaining instances in the auto scaling group automatically take on the workload of the terminated instance, ensuring the desired level of high availability and fault tolerance. This validation helps ensure that your auto scaling configuration is working as expected and that instances can handle failover scenarios effectively.
+
 ## 3. Highly Available Database Options
 
 ### **Question 1: You are creating an RDS database and need to choose the instance type you want the database to run on. Which section is this on?**
