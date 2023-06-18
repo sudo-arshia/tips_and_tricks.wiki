@@ -71,10 +71,34 @@ If the configuration file is correct and contains no errors, the output will ind
 This command is useful when making changes to NGINX's configuration file, allowing you to verify the correctness of the configuration before applying the changes and restarting the server. It helps prevent potential errors or misconfigurations from causing issues with the NGINX server.
 
 
+***
+
+
+* It includes other configuration files for virtual hosts in the `/etc/nginx/conf.d/` directory and the `/etc/nginx/sites-enabled/` directory.
 
 ```
 # vim /etc/nginx/nginx.conf
 ```
+
+The `include` directive is used in Nginx configuration files to include other files or directories. In this case, the `include` directive is used twice:
+
+1. `include /etc/nginx/conf.d/*.conf;`: This line includes all files with the `.conf` extension in the `/etc/nginx/conf.d/` directory. These files typically contain individual virtual host configurations.
+
+2. `include /etc/nginx/sites-enabled/*;`: This line includes all files in the `/etc/nginx/sites-enabled/` directory. This directory is often used to store symbolic links to the virtual host configuration files located in `/etc/nginx/conf.d/`. By using symbolic links, you can easily enable or disable virtual hosts by adding or removing the corresponding links in the `sites-enabled` directory.
+
+```
+        ##
+        # Virtual Host Configs
+        ##
+
+        include /etc/nginx/conf.d/*.conf;
+        include /etc/nginx/sites-enabled/*;
+```
+
+By using these `include` directives, the Nginx configuration is modular and can be easily organized and maintained by splitting virtual host configurations into separate files.
+
+
+
 
 ```
 /var/log/nginx# ll
