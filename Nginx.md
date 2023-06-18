@@ -173,6 +173,15 @@ This is the default HTML page that is served by NGINX when you access the web se
      server_name binaryville.local www.binaryville.local;
      ```
 
+```
+server {
+                listen 80 default_server;
+                server_name binaryville.local www.binaryville.local;
+                root /var/www/binaryville;
+                index index.html;
+}
+```
+
 4. Add the `index` directive to specify the default file:
    - Add the following line after the `server_name` directive:
      ```
