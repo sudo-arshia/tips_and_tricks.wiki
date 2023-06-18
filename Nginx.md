@@ -34,7 +34,37 @@ This command is useful when making changes to NGINX's configuration file, allowi
 
 
 ***
+## NGINX Configuration
 
+NGINX settings can be configured using simple directives on a single line or using blocks with multiple lines. Here is an explanation of the two formats:
+
+1. Simple Directives on One Line:
+   - Syntax: `<directive> <value>;`
+   - Example: `server_name binaryville.local;`
+   - Description: In this format, the directive and its corresponding value are specified on a single line, separated by a space. A semicolon (`;`) is used to terminate the directive.
+
+2. Blocks with Multiple Lines:
+   - Syntax:
+     ```
+     <block-directive> {
+         <directive> <value>;
+         <directive> <value>;
+         ...
+     }
+     ```
+   - Example:
+     ```
+     server {
+         listen 80;
+         server_name binaryville.local;
+         root /var/www/binaryville;
+     }
+     ```
+   - Description: In this format, a block is created using a block-directive (e.g., `server`, `location`) followed by an opening curly brace (`{`). Inside the block, each directive and its corresponding value are specified on separate lines. The block is closed with a closing curly brace (`}`).
+
+Using blocks allows for more complex configuration with nested directives and provides a clear structure for organizing directives related to a specific context (e.g., server, location). Simple directives on one line are convenient for straightforward settings that don't require additional complexity.
+
+Remember to follow the correct syntax and indentation when using blocks to ensure the configuration is valid and properly interpreted by NGINX.
 
 * It includes other configuration files for virtual hosts in the `/etc/nginx/conf.d/` directory and the `/etc/nginx/sites-enabled/` directory.
 
@@ -173,6 +203,12 @@ This is the default HTML page that is served by NGINX when you access the web se
      server_name binaryville.local www.binaryville.local;
      ```
 
+4. Add the `index` directive to specify the default file:
+   - Add the following line after the `server_name` directive:
+     ```
+     index index.html;
+     ```
+
 ```
 server {
                 listen 80 default_server;
@@ -181,12 +217,6 @@ server {
                 index index.html;
 }
 ```
-
-4. Add the `index` directive to specify the default file:
-   - Add the following line after the `server_name` directive:
-     ```
-     index index.html;
-     ```
 
 5. Save and exit the file:
    - Command: Press `Esc`, then type `:wq` and press Enter
@@ -202,4 +232,21 @@ server {
 
 9. Add content files to the root directory for the site.
 
-Please note that the provided instructions are based on the given commands and their explanations. The actual execution of these commands may vary depending on the Linux distribution and the specific environment.
+## Add files to the root directory
+
+1. Clone the GitHub repository:
+   - Command: `git clone https://github.com/LinkedInLearning/learning-nginx-2492317.git`
+
+2. List the contents of the current directory:
+   - Command: `ll`
+
+3. Change into the cloned repository directory:
+   - Command: `cd learning-nginx-2492317/`
+
+4. List the contents of the current directory:
+   - Command: `ll`
+
+5. Extract the contents of the "Binaryville_robot_website_LIL_107684.tgz" file to the destination directory:
+   - Command: `tar xvf Binaryville_robot_website_LIL_107684.tgz --directory /var/www/binaryville/`
+
+Please note that the provided instructions assume that you are in the appropriate working directory when executing the commands. Additionally, make sure you have the necessary permissions to perform the file extraction to the `/var/www/binaryville/` directory.
