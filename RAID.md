@@ -5,13 +5,18 @@ RAID (Redundant Array of Independent Disks) is a technology used to combine mult
 
 ## Comparison of RAID Modes:
 
-| RAID Mode | Description                                          | Fault Tolerance | Performance | Capacity | Read Performance | Write Performance | Cost |
-|-----------|------------------------------------------------------|-----------------|-------------|----------|------------------|-------------------|------|
-| RAID 0    | Striped disk array without fault tolerance            | No              | High        | High     | High             | High              | Low  |
-| RAID 1    | Mirrored disk array for improved redundancy           | Yes             | Moderate    | Moderate | High             | Low               | Moderate |
-| RAID 5    | Striped disk array with distributed parity            | Yes             | Moderate    | High     | Moderate         | Moderate          | Moderate |
-| RAID 6    | Striped disk array with dual distributed parity       | Yes             | Moderate    | High     | Moderate         | Low               | High |
-| RAID 10   | Combination of RAID 1 and RAID 0 for performance and redundancy | Yes        | High        | Moderate | High             | Moderate          | High |
+|              | RAID 0 | RAID 1 | RAID 5 | RAID 6 | RAID 10 |
+|--------------|--------|--------|--------|--------|---------|
+| Description  | Striped disk array without fault tolerance | Mirrored disk array for improved redundancy | Striped disk array with distributed parity | Striped disk array with dual distributed parity | Combination of RAID 1 and RAID 0 for performance and redundancy |
+| Fault Tolerance | No | Yes | Yes | Yes | Yes |
+| Performance  | High   | Moderate | Moderate | Moderate | High |
+| Capacity     | High   | Moderate | High | High | Moderate |
+| Read Performance  | High   | High | Moderate | Moderate | High |
+| Write Performance | High   | Low | Moderate | Low | Moderate |
+| Cost         | Low    | Moderate | Moderate | High | High |
+| Min Nodes for FT Support | N/A | 2 | 3 | 4 | 4 |
+
+**_Please note that the `Min Nodes for FT Support` indicates the minimum number of nodes (disks or drives) required to achieve fault tolerance for each RAID mode._**
 
 ### Descriptions of RAID Modes:
 
