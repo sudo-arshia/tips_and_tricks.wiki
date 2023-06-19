@@ -20,8 +20,16 @@ nginx     46013   www-data    6u  IPv4 434561      0t0  TCP *:http (LISTEN)
 nginx     46013   www-data    7u  IPv6 434562      0t0  TCP *:http (LISTEN)
 ```
 
+_**In the context of the lsof command output, "FD" stands for "File Descriptor."**_
 
-Explanation:
+* A file descriptor is a unique identifier assigned to an open file by the operating system. It represents a communication endpoint or resource associated with a file or input/output (I/O) device. File descriptors are used by programs to interact with files, sockets, pipes, and other I/O resources.
+
+* In the lsof output, the file descriptor is represented by the combination of a number and a letter, such as "5u" or "6u." The number represents the file descriptor value, and the letter indicates the mode of access or type of file (e.g., "u" for read-write mode, "r" for read-only mode, "w" for write-only mode, etc.).
+
+* In the case of network sockets, the file descriptor represents the endpoint through which network communication occurs, allowing processes to send or receive data over the network.
+
+
+## Netstat Explanation:
 - `netstat` is a command-line tool used to display network connections, routing tables, and various network interface statistics.
 - The options used are:
   - `-t` or `--tcp`: Show only TCP connections.
