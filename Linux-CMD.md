@@ -128,4 +128,36 @@ MiB Swap:      0.0 total,      0.0 free,      0.0 used.    378.1 avail Mem
 
 The remaining lines display information about individual processes running on the system, including the process ID (PID), user, priority (PR), CPU usage (%CPU), memory usage (%MEM), and the command being executed by the process. These details allow you to monitor and analyze the resource usage of specific processes on the system.
 
+- **PID**: Process ID of the task.
+- **USER**: Username of the owner of the task.
+- **PR**: Priority of the task.
+- **NI**: Nice value of the task, which determines its priority in relation to other tasks.
+- **VIRT**: This column represents the virtual memory size of the task, which includes all memory that the process can potentially access, including memory that is mapped to files or devices, shared libraries, and code segments. It includes both resident memory and swapped-out memory. The value is displayed in kilobytes (KB) or megabytes (MB).
+- **RES**: The RES column shows the resident memory size of the task. It indicates the portion of memory that is held in physical RAM and is not swapped out to disk. It includes the actual memory being used by the process, such as data, stack, and heap. The value is displayed in kilobytes (KB) or megabytes (MB).
+- **SHR**: The SHR column displays the shared memory size of the task. It represents the memory that is shared with other processes. Shared memory is commonly used by libraries and executable files to reduce memory duplication and improve efficiency. The value is displayed in kilobytes (KB) or megabytes (MB).
+- **S**: Current status of the task, where "S" indicates a sleeping state.
+- **%CPU**: Percentage of CPU usage by the task.
+- **%MEM**: Percentage of memory usage by the task.
+- **TIME+**: Total CPU time used by the task in minutes and seconds.
+- **COMMAND**: The command or name of the process associated with the task.
+
+Here's a comparison table for the VIRT, RES, and SHR columns using example values:
+
+|     |Total Memory (MiB)|VIRT (MiB)|RES (MiB)|SHR (MiB)|Actual Memory Usage (MiB)|
+|-----|------------------|----------|---------|---------|------------------------|
+|Task A|       4096       |   1200   |   400   |   200   |           400           |
+|Task B|       4096       |   800    |   600   |   100   |           600           |
+|Task C|       4096       |   500    |   300   |   200   |           300           |
+|Task D|       4096       |   1000   |   700   |   500   |           700           |
+
+In the table:
+
+- **Total Memory (MiB)**: This column represents the total memory size available on the system, which is 4096 MiB (4 GB).
+- **VIRT (MiB)**: It shows the virtual memory size of each task in Mebibytes (MiB).
+- **RES (MiB)**: This column displays the resident memory size in Mebibytes (MiB) for each task.
+- **SHR (MiB)**: The shared memory size for each task is displayed in Mebibytes (MiB).
+- **Actual Memory Usage (MiB)**: This column represents the actual memory being used by each task, based on the RES (resident memory) value.
+
+_Please note that the values in the table are still examples and may vary based on the actual system and running processes._
+
 
