@@ -250,3 +250,92 @@ server {
    - Command: `tar xvf Binaryville_robot_website_LIL_107684.tgz --directory /var/www/binaryville/`
 
 Please note that the provided instructions assume that you are in the appropriate working directory when executing the commands. Additionally, make sure you have the necessary permissions to perform the file extraction to the `/var/www/binaryville/` directory.
+
+
+***
+
+## Location Directives in NGINX Configuration
+
+The `location` directive in NGINX allows us to configure specific behavior for different requests based on their Uniform Resource Indicator (URI). It is defined as a block inside the `server` block and can be nested within other `location` blocks. This flexibility eliminates the need for creating additional servers. The `location` directive uses modifiers, prefix strings, and regular expressions for matching.
+
+#### Syntax
+```nginx
+location [modifier] location_definition {
+    # Directives specific to this location
+}
+```
+
+#### Modifiers
+
+| Modifier   | Description                                                      |
+|------------|------------------------------------------------------------------|
+| No modifier| Treated as a prefix to the URI.                                   |
+| `=`        | Matches the definition exactly as specified.                      |
+| `~`        | Case-sensitive matching using regular expressions.                |
+| `~*`       | Case-insensitive matching using regular expressions.              |
+| `^~`       | Disables regular expression matching, prioritizing the location. |
+
+
+#### Location Definitions
+- **Prefix strings**: Can be used with or without the equal sign modifier.
+- **Regular expressions**: Requires a modifier (tilde, tilde asterisk, or caret tilde).
+
+#### Processing Order
+1. Exact matches: NGINX considers exact matches first.
+2. Prefix strings: Locations with prefix strings are checked next.
+3. Regular expressions: Regular expression locations are checked in the order they appear in the configuration.
+
+#### Example
+Let's look at an example using our test website:
+
+```nginx
+location /images/ {
+    # Directives for serving images
+}
+
+location = /admin {
+    # Directives for handling requests to the /admin URI
+}
+
+location ~* ^/user/[0-9]+ {
+    # Directives for handling user-related requests with numeric IDs
+}
+
+location ^~ /downloads/ {
+    # Directives for serving files in the downloads directory
+}
+```
+
+In this example, the `/images/` location serves image files, the `/admin` location handles requests to the `/admin` URI exactly, the `/user/[0-9]+` location processes user-related requests with numeric IDs, and the `/downloads/` location serves files from the downloads directory.
+
+## Updating NGINX Configuration for Demo Site
+
+To configure the locations for the root of the site, images, and error pages on our demo site, follow these steps:
+
+1. Connect to your sandbox server as the root user.
+2. Clone the exercise files to your server and navigate to the directory for this lesson.
+3. Open the configuration file using the `view` command. Enable line numbers for better reference with the command `:set number`.
+4. Jump to line number 8, which contains the location directive for the root directory (`/`) of the site.
+5. Inside this location block, you'll find another location block on line number 11 named `try files`. The `try files` directive provides a list of files or directories for NGINX to search for, relative to the location. The first matching item in the list will be processed. If none of the items match, the last item will be used as the URI or error code.
+   - Use the `$uri` variable to look for a file matching the processed URI.
+   - Append the `$uri` variable followed by a `/` to test for matching directories.
+   - Add `=404` to serve a 404 error if no file or directory matches the requested URI.
+
+6. Next, review the `images` location on line 14. The `autoindex` directive allows browsers to list the files in the images directory. By default, this behavior is disabled.
+7. Following the `images` location, there are additional directives and locations for custom error pages.
+8. Adjust the screen to view all these directives simultaneously. Lines 20 and 29 configure error page directives to display custom error pages instead of the default ones.
+9. On lines 23 and 32, you'll find location directives using the `=` modifier followed by the name of the error page to be displayed. This means an exact match is required to serve these locations.
+10. Inside each location block, there's an `internal` directive that instructs NGINX to process any redirects to the custom error pages as internal redirects. Using the exact match modifier and internal redirect helps NGINX serve the custom error pages more efficiently.
+11. To test the 404 page, request a page that you know is not set up on the site. For the 500 page, you need to add a specific location to test it.
+    - Find the location with an exact match modifier for the value 500 on line 38.
+    - Inside the location, there is a misconfigured FastCGI directive that will cause a 500 error.
+
+12. Stop viewing the file by typing `:q`.
+13. Copy the updated configuration file to `/etc/nginx/conf.d`.
+14. Test the configuration using `nginx -t`. If the configuration is valid, load it with `systemctl reload`.
+15. Use your browser to test the locations you just added:
+    - Check the images location by browsing to `/images`, which should display the content of the images directory due to the autoindex directive.
+    - Verify the custom 404 page by visiting a location that is not defined on your site, such as `/missing`.
+    - Test the custom 500 page by appending `/500` to the site's URI.
+
+By following these steps, you can ensure that your location configurations are functioning as expected on your NGINX server.
