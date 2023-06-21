@@ -314,8 +314,50 @@ To configure the locations for the root of the site, images, and error pages on 
 
 1. Connect to your sandbox server as the root user.
 2. Clone the exercise files to your server and navigate to the directory for this lesson.
+`https://github.com/LinkedInLearning/learning-nginx-2492317/tree/main/Ch02/02_03-configure-locations-part-2`
 3. Open the configuration file using the `view` command. Enable line numbers for better reference with the command `:set number`.
 4. Jump to line number 8, which contains the location directive for the root directory (`/`) of the site.
+```
+server {
+	listen 80;
+	root /var/www/binaryville;
+
+	location / {
+        # First attempt to serve a request as file, then
+        # as directory, then fall back to displaying a 404.
+		try_files $uri $uri/ =404;
+	}
+
+	location /images {
+        # Allow the contents of the /image folder to be listed
+		autoindex on;
+	}
+
+	# specify the page to serve for 404 errors
+	error_page 404 /404.html;
+
+	# an exact match location for the 404 page
+	location = /404.html {
+		# only use this location for internal requests
+		internal;
+	}
+
+	# specify the page to serve for 500 errors
+	error_page 500 502 503 504 /50x.html;
+
+	# an exact match location for the 50x page
+	location = /50x.html {
+		# only use this location for internal requests
+		internal;
+	}
+
+	# a location to demonstrate 500 errors
+	location /500 {
+		fastcgi_pass unix:/this/will/fail;
+	}
+}
+```
+
 5. Inside this location block, you'll find another location block on line number 11 named `try files`. The `try files` directive provides a list of files or directories for NGINX to search for, relative to the location. The first matching item in the list will be processed. If none of the items match, the last item will be used as the URI or error code.
    - Use the `$uri` variable to look for a file matching the processed URI.
    - Append the `$uri` variable followed by a `/` to test for matching directories.
@@ -339,3 +381,142 @@ To configure the locations for the root of the site, images, and error pages on 
     - Test the custom 500 page by appending `/500` to the site's URI.
 
 By following these steps, you can ensure that your location configurations are functioning as expected on your NGINX server.
+
+
+***
+## Configure logs
+
+To configure custom logging in NGINX on a Linux system, follow these steps:
+
+1. Connect to your Linux server using SSH as the root user.
+2. Navigate to the directory containing the NGINX configuration files. In this example, we'll use the directory `/etc/nginx/conf.d/`.
+3. Open the configuration file for custom logging using a text editor. In this example, the file is named `custom.conf`.
+4. Add the following lines to the configuration file to define the log file paths:
+
+The default logging configuration is in the main configuration file, nginx.conf, in the http block.
+
+```NGINX
+/etc/nginx/nginx.conf
+
+http {
+	...
+	access_log /var/log/nginx/access.log;
+	error_log /var/log/nginx/error.log;
+	...
+}
+```
+
+This file has two directives: access log, and error log.
+
+If nginx is set up to serve multiple sites, all the requests, for all the sites will be written to the same logs.  This can become an issue if, for example, you need to find the access logs for one specific site.
+
+
+[binaryville.conf](./binaryville.conf)
+
+```NGINX
+server {
+    listen 80;
+    root /var/www/binaryville;
+
+    server_name binaryville.local www.binaryville.local;
+    index index.html index.htm index.php;
+
+    access_log /var/log/nginx/binaryville.local.access.log;
+    error_log /var/log/nginx/binaryville.local.error.log;
+
+    location / {
+        # First attempt to serve a request as file, then
+        # as directory, then fall back to displaying a 404.
+        try_files $uri $uri/ =404;
+    }
+
+    location /images {
+        # Allow the contents of the /image folder to be listed
+        autoindex on;
+
+        access_log /var/log/nginx/binaryville.local.images.access.log;
+        error_log /var/log/nginx/binaryville.local.images.error.log;
+    }
+
+    # specify the page to serve for 404 errors
+    error_page 404 /404.html;
+
+    # an exact match location for the 404 page
+    location = /404.html {
+        # only use this location for internal requests
+        internal;
+    }
+
+    # specify the page to serve for 500 errors
+    error_page 500 502 503 504 /50x.html;
+
+    # an exact match location for the 50x page
+    location = /50x.html {
+        # only use this location for internal requests
+        internal;
+    }
+
+    # a location to demonstrate 500 errors
+    location /500 {
+        fastcgi_pass unix:/this/will/fail;
+    }
+}
+```
+
+   Note: Replace `/var/log/nginx/custom_access.log` and `/var/log/nginx/custom_error.log` with the desired paths and filenames for your custom logs.
+
+5. Save the configuration file and exit the text editor.
+6. Validate the NGINX configuration for syntax errors by running the command:
+
+   ```plaintext
+   nginx -t
+   ```
+
+   If there are no syntax errors, proceed to the next step. Otherwise, review and fix any errors before continuing.
+
+7. Reload the NGINX configuration to apply the changes by executing the command:
+
+   ```plaintext
+   systemctl reload nginx
+   ```
+
+8. Test the custom logging configuration by sending requests to the server using `curl`. For example, you can use the following command to send 10 requests to the default server:
+
+   ```plaintext
+   for i in {1..10}; do curl -s -o /dev/null http://localhost/; done
+   ```
+
+9. Verify that the log files have been created and contain the access logs by viewing the log file using a command like:
+
+   ```plaintext
+   tail /var/log/nginx/custom_access.log
+   ```
+
+   You should see the access logs corresponding to the requests made in the previous step.
+
+10. Repeat the steps above to configure custom logging for specific server blocks or location blocks within the NGINX configuration file. Adjust the log file paths accordingly.
+
+That's it! You have now configured custom logging in NGINX on your Linux system.
+
+
+***
+## To troubleshoot NGINX on a Linux system, follow these steps:
+
+1. Check for configuration errors using the `nginx -T` command. This command helps identify any syntax errors or typos in your NGINX configuration files. It provides information about the specific file and line number where an error occurs.
+
+2. Review the root and server name directives in your configuration files for typos. Sometimes, these typos may not be flagged during configuration testing. Ensure that all directives are spelled correctly and match the intended values.
+
+3. Verify if NGINX is running by using the command `systemctl status nginx`. This command provides output confirming whether NGINX is currently running or not.
+
+4. If you have made changes to your site but they are not reflected, or if you can't access your site at all, reload the NGINX configuration with `systemctl reload nginx`. Check the site again to see if the changes are now applied.
+
+5. Ensure that the standard ports for web traffic (ports 80 and 443) are open. You can use commands like `lsof` and `netstat` to check the status of these ports. For example, with `lsof -i`, you can see if NGINX is listening on ports 80 and 443 by grepping for NGINX in the output.
+
+6. Another method to confirm NGINX's port listening is by using the `netstat -plan` command (after installing the `net-tools` package on Ubuntu). This command provides information about network connections, and by grepping for NGINX, you can obtain the process ID that is listening on the specific port.
+
+7. If the configuration is correct, NGINX is running, and the ports are open, but something is still not functioning correctly, check the NGINX logs. Use the `tail -F` command to follow the NGINX logs in real-time as they are being written to disk. Access various parts of your site and check if the accesses are recorded. Look for 400 errors, which might indicate problems such as incorrect file locations or incorrect directory permissions.
+
+8. If you're unable to resolve the issue, seek help from online resources like search engines or platforms like Stack Overflow. Research the specific error or problem you are encountering. There is a possibility that someone else has already encountered and provided a solution for the same issue.
+
+Remember, troubleshooting may take time initially, but with experience, you will become more efficient in resolving NGINX-related problems.
+
