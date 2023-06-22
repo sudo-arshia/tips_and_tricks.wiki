@@ -161,3 +161,79 @@ In the table:
 _Please note that the values in the table are still examples and may vary based on the actual system and running processes._
 
 
+***
+
+## To add line numbers to the Vim or Vi text editor in Linux, you can follow these steps:
+
+1. Open a terminal on your Linux system.
+2. Launch Vim or Vi by typing either `vim` or `vi` followed by the name of the file you want to edit. For example, `vim myfile.txt`.
+3. Once inside the editor, press the Esc key to ensure you are in command mode.
+4. Type `:set number` or `:set nu` and press Enter. This command enables line numbering.
+5. You should now see line numbers displayed on the left side of the editor window.
+
+If you prefer relative line numbers (where the current line is represented as 0 and other lines are relative to it), you can use the following command instead:
+
+`:set relativenumber` or `:set rnu`
+
+To disable line numbering, you can use the command `:set nonumber` or `:set nonu`.
+
+If you want to make line numbering permanent in Vim, you can add the appropriate command to your `~/.vimrc` file. Open the file with a text editor and add the line:
+
+`set number` or `set nu`
+
+Save the file and the line numbering will be enabled every time you launch Vim or Vi.
+
+
+***
+
+## To open large log files that are more than 4GB in size, you can use various command-line tools available in Linux. Here are a few options:
+
+1. **less**: The `less` command is a powerful file viewer that can handle large files efficiently. It loads only a portion of the file into memory at a time, allowing you to navigate through the file quickly.
+
+   ```
+   less <path_to_log_file>
+   ```
+
+   Once the file is open in `less`, you can navigate using the arrow keys, Page Up/Down, and search for specific patterns using `/`.
+
+2. **tail**: The `tail` command is commonly used to view the last few lines of a file, but it can also be used to view a larger portion of a file by specifying the number of lines to display.
+
+   ```
+   tail -n <number_of_lines> <path_to_log_file>
+   ```
+
+   For example, to view the last 1000 lines of a log file:
+
+   ```
+   tail -n 1000 <path_to_log_file>
+   ```
+
+3. **head**: Similar to `tail`, the `head` command allows you to view the first few lines of a file. You can specify the number of lines to display.
+
+   ```
+   head -n <number_of_lines> <path_to_log_file>
+   ```
+
+   For example, to view the first 1000 lines of a log file:
+
+   ```
+   head -n 1000 <path_to_log_file>
+   ```
+
+4. **split**: If you prefer to work with smaller chunks of the log file, you can use the `split` command to split the file into multiple smaller files.
+
+   ```
+   split -b <chunk_size> <path_to_log_file> <output_file_prefix>
+   ```
+
+   The `<chunk_size>` is the size of each split file, and `<output_file_prefix>` is the prefix for the generated split files.
+
+   For example, to split a 4GB log file into 1GB chunks:
+
+   ```
+   split -b 1G <path_to_log_file> log_chunk
+   ```
+
+   This will generate multiple split files named `log_chunkaa`, `log_chunkab`, `log_chunkac`, and so on.
+
+These tools allow you to efficiently view and analyze large log files in Linux. Choose the method that suits your needs based on the amount of data you want to work with at a time.
