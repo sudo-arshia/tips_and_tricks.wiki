@@ -67,6 +67,25 @@ Vim will temporarily exit and display the output of the directory listing comman
 
 The text has been formatted using Markdown syntax to present the steps and code snippets clearly.
 ***
+## `watch` command 
+To continuously update the output of the `lsof -i :8000` command every 1 second, you can use the `watch` command in the terminal. The `watch` command repeatedly executes a given command at a specified interval. Here's how you can use it:
+
+1. Open a terminal window.
+
+2. Run the following command:
+   ```
+   watch -n 1 lsof -i :8000
+   ```
+
+   This command tells the `watch` command to execute the `lsof -i :8000` command every 1 second (`-n 1`) and display the updated output.
+
+   The `lsof -i :8000` command lists the open files and processes using the port 8000, which allows you to monitor any processes using that port.
+
+   If you encounter any issues running the command, ensure that `lsof` is installed on your system. You can typically install it using the package manager for your Linux distribution.
+
+The `watch` command will continuously update and display the output of `lsof -i :8000` every 1 second in the terminal. This allows you to monitor any changes or activity related to the specified port.
+
+***
 
 ## TOP Command
 
