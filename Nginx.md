@@ -745,3 +745,190 @@ To use this configuration, follow these steps:
    - `/weighted` - Requests will be distributed among the servers, with the weighted server receiving a higher proportion of requests.
 
 By configuring NGINX as a load balancer, you can distribute incoming traffic among multiple upstream servers, improving the performance and availability of your application.
+
+
+***
+# Configuring NGINX Allow and Deny Directives
+
+## Introduction
+
+In this guide, we'll explore how to secure your site's content by limiting access using the NGINX HTTP Access module. This module includes `allow` and `deny` directives, which can regulate who can view specific content and who is denied access.
+
+## Requirements
+
+- NGINX installed on your server
+- SSH access to the server
+- Basic knowledge of Linux commands and IP address notation
+
+## Instructions
+
+### 1. Understanding Allow and Deny Directives
+
+The `allow` and `deny` directives in NGINX are rules you can use in the `http`, `server`, and `location` contexts of your configuration. They specify patterns to match incoming requests using either:
+
+- The keyword `all`, which matches all IP addresses
+- A specific IP address, like `192.168.1.1`
+- A Classless Inter-Domain Routing (CIDR) block, like `192.168.0.0/16`
+
+These directives belong to the `ngx_http_access_module` in NGINX.
+
+### 2. Creating Allow and Deny Rules
+
+An example of the `allow` and `deny` directives in use might be the following configuration. This set of rules:
+
+- Allows requests from the IP address `192.168.1.1`
+- Allows requests from all private IP addresses using CIDR notation
+- Denies requests from all other IP addresses
+
+The code would look like:
+
+```nginx
+location /admin {
+    allow 192.168.1.1;
+    allow 10.0.0.0/8;
+    allow 172.16.0.0/12;
+    allow 192.168.0.0/16;
+    deny  all;
+}
+```
+
+These rules are applied in the order they're defined, so `deny` rules should usually be placed after `allow` rules.
+
+### 3. Accessing Your Server
+
+Connect to your server using SSH:
+
+```bash
+ssh root@your_server_ip
+```
+
+### 4. Adding an Allow Rule
+
+To add an `allow` directive for your IP address:
+
+1. Obtain your public IP address using the following command on your local machine:
+
+    ```bash
+    curl https://api.ipify.org
+    ```
+
+    This command will output your public IP address.
+
+2. Copy the returned IP address to your clipboard.
+
+3. On your server, add an `allow` directive in the `location` block in your site's NGINX configuration. Replace `your_ip_address` with the IP address you obtained earlier:
+
+    ```nginx
+    location /admin {
+        allow your_ip_address;
+        deny all;
+    }
+    ```
+
+4. Save and exit the file.
+
+5. Test the new configuration:
+
+    ```bash
+    nginx -t
+    ```
+
+    If the configuration is successful, you should see a message like: `nginx: configuration file /etc/nginx/nginx.conf test is successful`.
+
+6. If there are no errors, reload NGINX to apply the changes:
+
+    ```bash
+    systemctl reload nginx
+    ```
+
+### 5. Testing the Configuration
+
+To test your new configuration, try to access the `/admin` path on your website. You should be able to access this previously restricted path as your IP has been allowed.
+
+## Conclusion
+
+By using the `allow` and `deny` directives, you can control access to your website, enhancing the security by limiting access based on IP addresses or IP ranges. The ordering of these directives is crucial; `deny all` should usually be placed last, ensuring the correct IPs have access.
+
+
+***
+
+# Configuring Password Authentication in NGINX
+
+## Introduction
+
+In this guide, we'll explore how to set up password authentication for your website using NGINX's HTTP Auth Basic module. This module allows you to set up simple username and password prompts to protect specific parts of your site.
+
+## Requirements
+
+- NGINX installed on your server
+- SSH access to the server
+- Basic knowledge of Linux commands
+
+## Instructions
+
+### 1. Understanding auth_basic and auth_basic_user_file Directives
+
+The `auth_basic` and `auth_basic_user_file` directives from NGINX's HTTP Auth Basic module are used to configure password authentication:
+
+- `auth_basic` can be used to prompt for a password or disable authentication altogether using the keyword `off`.
+- `auth_basic_user_file` specifies the file that contains the credentials. The file format is `username:encrypted_password`.
+
+These directives can be used in the `http`, `server`, and `location` contexts, which means you can restrict access to your entire website or only specific portions.
+
+### 2. Installing htpasswd Program
+
+The `htpasswd` program is used to create and manage the password file. It's a part of the `apache2-utils` package. 
+
+To install it, log into your server and run:
+
+```bash
+sudo apt install -y apache2-utils
+```
+
+### 3. Creating a Password File
+
+Once `htpasswd` is installed, you can create a password file using the following command:
+
+```bash
+htpasswd -c /etc/nginx/passwords username
+```
+
+Replace `/etc/nginx/passwords` with your desired file path and `username` with your chosen username. The command will prompt you to enter and confirm a password for the user.
+
+### 4. Configuring Password Authentication in NGINX
+
+After creating the password file, you can now set up password authentication in your NGINX configuration. Here's an example of how to do this for an `/admin` location:
+
+```nginx
+location /admin {
+    auth_basic 'Please authenticate...';
+    auth_basic_user_file /etc/nginx/passwords;
+    # the rest of your location block configuration...
+}
+```
+
+In this example, any requests to `/admin` will prompt users to enter a username and password. The message 'Please authenticate...' will be shown in the prompt.
+
+After adding the directives, save your configuration file and exit.
+
+### 5. Testing NGINX Configuration
+
+Always test your configuration after making changes to ensure there are no syntax errors:
+
+```bash
+nginx -t
+```
+
+If the test is successful, reload the NGINX service to apply the changes:
+
+```bash
+systemctl reload nginx
+```
+
+### 6. Testing Authentication
+
+Now, if you try to access the `/admin` section of your website, you should be prompted for a username and password. Enter the credentials you created earlier. If the username and password are correct, you should gain access.
+
+## Conclusion
+
+By leveraging the `auth_basic` and `auth_basic_user_file` directives in NGINX, you can secure your website or specific sections of it by requiring users to authenticate. Keep in mind that basic authentication should be part of a more robust security setup and should be used in conjunction with other security measures.
