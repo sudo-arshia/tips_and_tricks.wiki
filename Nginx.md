@@ -575,5 +575,173 @@ Consider an e-commerce application that experiences high traffic and requires mu
 - If one server becomes unavailable, NGINX intelligently redirects traffic to functioning servers.
 - This setup ensures high availability, seamless user experience, and efficient resource utilization.
 
+***
+## Configure NGINX as a Reverse Proxy
+
+To configure NGINX as a reverse proxy, follow these steps:
+
+1. Open the NGINX configuration file (`/etc/nginx/nginx.conf` or a file in `/etc/nginx/conf.d/`) using a text editor.
+
+2. Locate the `http` block within the configuration file. This is where HTTP-related directives are defined.
+
+3. Inside the `http` block, define an `upstream` block to group together the servers that NGINX will connect to. For example:
+```nginx
+upstream app_server_7001 {
+    server 127.0.0.1:7001;
+}
+```
+In this example, the `upstream` block is named `app_server_7001`, and it includes a single server at `127.0.0.1:7001`. You can define multiple servers within an `upstream` block for load balancing.
+
+4. Outside the `upstream` block, define a `server` block to configure NGINX's behavior. Within the `server` block, specify the desired `listen` directive (e.g., `listen 80;`) and other server-specific directives.
+
+5. Within the `server` block, define a `location` block to specify the path that NGINX will proxy to the upstream server. For example:
+```nginx
+location /proxy {
+    proxy_pass http://app_server_7001/;
+}
+```
+In this example, requests to the `/proxy` path will be proxied to the `app_server_7001` upstream.
+
+6. Save the NGINX configuration file and exit the text editor.
+
+7. Test the NGINX configuration for syntax errors by running `nginx -t`. If the configuration is valid, reload NGINX to apply the changes using `systemctl reload nginx`.
+
+With NGINX configured as a reverse proxy, requests to the specified path will be forwarded to the upstream server. You can customize the configuration further to meet your specific needs.
+
+Example:
+```
+$ curl http://localhost/proxy
+```
+This command sends a request to the NGINX server, which proxies the request to the upstream server defined in the `app_server_7001` upstream block. The response from the upstream server is then returned to the client.
+
+By following these steps, you can configure NGINX as a reverse proxy to distribute incoming requests to one or more backend servers, providing load balancing and improved performance for your applications.
 
 
+***
+
+## Configure NGINX as a Load Balancer
+
+NGINX can be configured as a load balancer to distribute incoming requests across multiple upstream servers. NGINX provides several load balancing methods, including round-robin, least connections, IP hashing, and weighted load balancing. Let's explore how to configure NGINX as a load balancer with these methods.
+
+You can find more information on load balancing and the directives used in the NGINX documentation:
+
+- [Load balancing with NGINX](https://nginx.org/en/docs/http/load_balancing.html)
+- [Upstream module directives](https://nginx.org/en/docs/http/ngx_http_upstream_module.html)
+
+```nginx
+upstream round_robin {
+    server 127.0.0.1:7001;
+    server 127.0.0.1:7002;
+    server 127.0.0.1:7003;
+}
+
+upstream least_connections {
+    least_conn;
+    server 127.0.0.1:7001;
+    server 127.0.0.1:7002;
+    server 127.0.0.1:7003;
+}
+
+upstream ip_hash {
+    ip_hash;
+    server 127.0.0.1:7001;
+    server 127.0.0.1:7002;
+    server 127.0.0.1:7003;
+}
+
+upstream weighted {
+    server 127.0.0.1:7001 weight=2;
+    server 127.0.0.1:7002;
+    server 127.0.0.1:7003;
+}
+
+server {
+    listen 80;
+    root /var/www/binaryville;
+
+    server_name binaryville.local www.binaryville.local;
+    index index.html index.htm index.php;
+
+    access_log /var/log/nginx/binaryville.local.access.log;
+    error_log /var/log/nginx/binaryville.local.error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location /images {
+        autoindex on;
+
+        access_log /var/log/nginx/binaryville.local.images.access.log;
+        error_log /var/log/nginx/binaryville.local.images.error.log;
+    }
+
+    error_page 404 /404.html;
+    location = /404.html {
+        internal;
+    }
+
+    error_page 500 502 503 504 /50x.html;
+    location = /50x.html {
+        internal;
+    }
+
+    location /500 {
+        fastcgi_pass unix:/this/will/fail;
+    }
+
+    location /round-robin {
+        proxy_pass http://round_robin/;
+        access_log /var/log/nginx/binaryville.local.round-robin.access.log;
+        error_log /var/log/nginx/binaryville.local.round-robin.error.log;
+    }
+
+    location /least-connections {
+        proxy_pass http://least_connections/;
+        access_log /var/log/nginx/binaryville.local.least-connections.access.log;
+        error_log /var/log/nginx/binaryville.local.least-connections.error.log;
+    }
+
+    location /ip-hash {
+        proxy_pass http://ip_hash/;
+        access_log /var/log/nginx/binaryville.local.ip-hash.access.log;
+        error_log /var/log/nginx/binaryville.local.ip-hash.error.log;
+    }
+
+    location /weighted {
+        proxy_pass http://weighted/;
+        access_log /var/log/nginx/binaryville.local.weighted.access.log;
+        error_log /var/log/nginx/binaryville.local.weighted.error.log;
+    }
+}
+```
+
+In this example, we configure NGINX as a load balancer with four upstream
+
+ blocks representing different load balancing methods. Here's a breakdown of the configuration:
+
+- The `round_robin` upstream block uses the default round-robin load balancing method. Requests are distributed evenly across the servers `127.0.0.1:7001`, `127.0.0.1:7002`, and `127.0.0.1:7003`.
+- The `least_connections` upstream block uses the least connections load balancing method. Requests are forwarded to the server with the fewest active connections.
+- The `ip_hash` upstream block uses the IP hashing load balancing method. Requests from the same IP address are consistently routed to the same upstream server.
+- The `weighted` upstream block uses the round-robin method but assigns a weight of 2 to `127.0.0.1:7001`, indicating that it should receive twice as many requests as the other servers.
+
+Each upstream block is associated with a specific location in the NGINX server block. Requests to these locations are proxied to the corresponding upstream servers.
+
+To use this configuration, follow these steps:
+
+1. Copy the provided NGINX configuration to the appropriate location on your NGINX server (e.g., `/etc/nginx/conf.d/binaryville.conf`).
+
+2. Verify the configuration by running `nginx -t`.
+
+3. If the configuration test is successful, reload NGINX to apply the changes using `systemctl reload nginx` (or the equivalent command for your system).
+
+4. Start the app servers listening on the specified ports (e.g., `python3` [start_app_servers.py](https://github.com/sudo-arshia/learning-nginx-2492317/blob/main/Ch03/03_04-configure-nginx-as-load-balancer/start_app_servers.py)).
+
+5. Access the load-balanced locations in a browser:
+
+   - `/round-robin` - Requests will be distributed among the servers in a round-robin fashion.
+   - `/least-connections` - Requests will be routed to the server with the least number of active connections.
+   - `/ip-hash` - Requests from the same IP address will consistently go to the same server.
+   - `/weighted` - Requests will be distributed among the servers, with the weighted server receiving a higher proportion of requests.
+
+By configuring NGINX as a load balancer, you can distribute incoming traffic among multiple upstream servers, improving the performance and availability of your application.
