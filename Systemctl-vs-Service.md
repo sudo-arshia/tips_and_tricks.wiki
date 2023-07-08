@@ -62,3 +62,148 @@ For Red Hat-based distributions, the commands for managing services differ sligh
 - List all services and their status: `service --status-all`
 
 Please note that `systemctl` is the recommended and more modern command for managing services on Red Hat-based distributions. However, the `service` command is provided for compatibility purposes with older scripts and init systems.
+
+***
+
+## Systemd
+
+**Systemd** is an init system used in Linux distributions to bootstrap the user space and manage all processes subsequently, instead of the UNIX System V or Berkeley Software Distribution (BSD) style init processes. It's the first process that gets started (with PID 1) when a Linux system boots up and it's responsible for bringing the system up and maintaining it in a running state.
+
+Key features of systemd include:
+
+- Parallelization: It starts services concurrently to speed up the booting process.
+- Dependency handling: It manages dependencies between services, which allows services to start in parallel where possible.
+- Unified, consistent control: It provides ways to stop, start, enable, and disable services, making system control more consistent.
+- Configuration and management: It stores all configuration files in `/etc/systemd/` or `/run/systemd/` (for runtime data), giving centralized management.
+- Process tracking: Each process gets its own Linux cgroup, which makes it easier to manage and control.
+
+Here's a very basic example of a systemd service file. A service file is a unit configuration file that encodes information about a service, a socket, a device, a mount point, an automount point, a swap file or partition, a start-up target, a watched file system path, a timer controlled and supervised by systemd(1), a resource management slice or a group of externally created processes.
+
+This example is for a hypothetical web server service named `mywebserver.service`:
+
+```
+# /etc/systemd/system/mywebserver.service
+[Unit]
+Description=My Web Server
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/mywebserver
+Restart=on-failure
+User=www-data
+Group=www-data
+EnvironmentFile=/etc/mywebserver/mywebserver.conf
+
+[Install]
+WantedBy=multi-user.target
+```
+
+- The `Description` field provides a description of the service.
+- The `After` directive ensures that the networking is up before starting this service.
+- `ExecStart` is the command to start the service.
+- `Restart` controls the restart policy.
+- `User` and `Group` specify the user and group under which the service will run.
+- `EnvironmentFile` specifies a file from which to read environment variables for the service.
+- `WantedBy` specifies that this service should be started when the system reaches the `multi-user` target.
+
+This service could be managed with commands like:
+
+- Start the service: `sudo systemctl start mywebserver.service`
+- Stop the service: `sudo systemctl stop mywebserver.service`
+- Enable the service to start at boot: `sudo systemctl enable mywebserver.service`
+- Disable the service from starting at boot: `sudo systemctl disable mywebserver.service`
+- Check the status of the service: `sudo systemctl status mywebserver.service`
+
+Systemd is a complex and powerful tool with many more options and features. You might want to refer to the man pages (`man systemd`, `man systemctl`, `man systemd.service`, etc.) or the [official documentation](https://www.freedesktop.org/wiki/Software/systemd/) for a more comprehensive understanding.
+
+
+***
+## journalctl
+
+here's a comprehensive guide on using the `journalctl` command for troubleshooting system performance issues:
+
+1. **Basic Usage**: The `journalctl` command without any options will display the entire contents of the journal, starting with the oldest entry.
+
+   ```
+   journalctl
+   ```
+
+2. **Filter by Time**: You can filter the logs by time. For example, to display logs since yesterday, you can use:
+
+   ```
+   journalctl --since yesterday
+   ```
+
+   You can also specify a particular date and time:
+
+   ```
+   journalctl --since "2023-07-07 14:00:00"
+   ```
+
+3. **Filter by Unit**: If you want to see logs related to a specific service, you can use the `-u` (or `--unit`) option followed by the service name. For example:
+
+   ```
+   journalctl -u nginx
+   ```
+
+4. **Filter by Priority**: You can filter logs based on their priority level using the `-p` (or `--priority`) option. For example, to display only error messages and more severe, use:
+
+   ```
+   journalctl -p err
+   ```
+
+5. **Show Most Recent Logs**: The `-e` (or `--pager-end`) option will start the output at the end, showing the most recent logs:
+
+   ```
+   journalctl -e
+   ```
+
+6. **Display Kernel Messages**: The `-k` (or `--dmesg`) option will display kernel messages, similar to the `dmesg` command:
+
+   ```
+   journalctl -k
+   ```
+
+7. **Follow New Logs**: The `-f` (or `--follow`) option allows you to follow the journal, similar to `tail -f`:
+
+   ```
+   journalctl -f
+   ```
+
+8. **Number of Past Logs**: The `-n` (or `--lines`) option followed by a number will display the specified number of most recent logs:
+
+   ```
+   journalctl -n 20
+   ```
+
+9. **List Boots**: The `--list-boots` option shows a list of boot sessions:
+
+   ```
+   journalctl --list-boots
+   ```
+
+   You can then use `-b` followed by the boot number (from the first column of `--list-boots`) to show logs from a specific boot:
+
+   ```
+   journalctl -b -2
+   ```
+
+10. **Output Format**: The `-o` (or `--output`) option followed by a format specifier changes the output format. For example, to display the logs in JSON format, use:
+
+    ```
+    journalctl -o json
+    ```
+
+**Tips for Troubleshooting**:
+
+1. **Identify the Problem**: Start by identifying the symptoms of the issue. Is it a service failing to start? Is it a system crash or a performance degradation?
+
+2. **Narrow Down the Time Frame**: If you know approximately when the issue occurred, use the `--since` and `--until` options to narrow down the logs.
+
+3. **Filter by Unit or Priority**: If you suspect a particular service, use the `-u` option to filter the logs. If you're looking for errors, use the `-p` option.
+
+4. **Look for Patterns**: Look for patterns in the logs. Are there any recurring error messages? Do they coincide with the issue you're experiencing?
+
+5. **Use the Right Tools**: `journalctl` has many options and it's important to use them effectively. For example, the `-f` option can be useful if you're trying to catch an issue as it happens.
+
+Remember, the key to effective troubleshooting is a methodical approach. Start broad, then narrow down your search as you gather more information about the issue.
