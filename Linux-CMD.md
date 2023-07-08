@@ -1,3 +1,33 @@
+## lastb command 
+
+The `lastb` command in Linux displays the list of failed login attempts. This information is read from the `/var/log/btmp` file. The report includes the username (if any) and IP address that was used for the attempt, as well as the time of the attempt.
+
+Using this command can be a part of your system's security measures. By examining failed login attempts, you can identify possible malicious activity. For instance, if you notice a large number of failed attempts from a particular IP address or a specific user, it could indicate someone is trying to gain unauthorized access to your system.
+
+To use `lastb`, simply type `lastb` in your terminal. You may need superuser privileges to access the btmp file, so you might need to use `sudo lastb`.
+
+However, `lastb` doesn't natively support aggregation of IP addresses. But you can use other Linux commands like `awk`, `sort`, and `uniq` to achieve this.
+
+Here is an example of how you could aggregate IPs:
+
+```bash
+sudo lastb | awk '{print $3}' | sort | uniq -c | sort -nr
+```
+
+This command sequence does the following:
+
+- `sudo lastb` reads the btmp file and outputs the data.
+- `awk '{print $3}'` selects the third column of the output, which is the IP address.
+- `sort` sorts the IP addresses.
+- `uniq -c` removes duplicates and precedes each line with the count of occurrences.
+- `sort -nr` sorts the lines numerically and in reverse order (highest first), based on the counts from `uniq -c`.
+
+Keep in mind that failed login attempts can be due to various reasons, such as simple user error or scripts trying to guess passwords. Regular review of these records, along with other security measures, can help keep your system secure.
+
+Note: The exact format of the `lastb` output can vary based on your system configuration, so you may need to adjust the column number in the `awk` command (e.g., it might be `$1` or `$3`) depending on your system.
+***
+## lsof -i vs netstat 
+
 The equivalent command to `lsof -i :443,80` using `netstat` would be:
 
 ```
